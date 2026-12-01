@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bengaluru on Record</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="An interactive data atlas of registered crime in Bengaluru, 2021–2023, built from NCRB metropolitan tables and Bengaluru City Police figures.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/sections.css">
+<link rel="stylesheet" href="css/atlas.css">
+<script>try{var t=localStorage.getItem('blr-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#premise">Skip to content</a>
+
+<div class="preloader night" id="preloader" aria-hidden="true">
+  <div class="pre-inner">
+    <p class="pre-label">Opening the register · Bengaluru · IPC + SLL</p>
+    <p class="pre-count" id="preCount">0</p>
+    <div class="pre-bar"><i id="preBar"></i></div>
+    <div class="pre-years"><span>2021</span><span>2022</span><span>2023</span></div>
+  </div>
+</div>
+<div class="grain" aria-hidden="true"></div>
+<div class="cursor" aria-hidden="true"><div class="cursor-dot"></div><div class="cursor-ring"><span class="cursor-label"></span></div></div>
+<div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="Bengaluru on Record, back to top"><span class="brand-mark">BLR<i>/</i>REC</span><span class="brand-sub">2021–23</span></a>
+  <nav class="nav-links" aria-label="Sections">
+    <a href="#premise" data-nav="premise">Overview</a>
+    <a href="#objectives" data-nav="objectives">Objectives</a>
+    <a href="#method" data-nav="method">Method</a>
+    <a href="#story" data-nav="story">Story</a>
+    <a href="#atlas" data-nav="atlas">Atlas</a>
+    <a href="#explorer" data-nav="explorer">Explorer</a>
+    <a href="#limits" data-nav="limits">Limits</a>
+    <a href="#findings" data-nav="findings">Findings</a>
+  </nav>
+  <div class="nav-actions">
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch theme" data-cursor="Theme"></button>
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu"><span class="t">Menu</span><span class="bars" aria-hidden="true"><i></i><i></i></span></button>
+  </div>
+</header>
+
+<div class="menu night" id="menu" inert aria-hidden="true">
+  <ol>
+    <li><a href="#premise" style="--i:0"><small>01</small>Overview</a></li>
+    <li><a href="#numbers" style="--i:1"><small>02</small>The ledger</a></li>
+    <li><a href="#objectives" style="--i:2"><small>03</small>Ten objectives</a></li>
+    <li><a href="#method" style="--i:3"><small>04</small>Method &amp; audit</a></li>
+    <li><a href="#story" style="--i:4"><small>05</small>The climb</a></li>
+    <li><a href="#atlas" style="--i:5"><small>06</small>Chart atlas</a></li>
+    <li><a href="#explorer" style="--i:6"><small>07</small>Explorer</a></li>
+    <li><a href="#stats" style="--i:7"><small>08</small>Statistics</a></li>
+    <li><a href="#limits" style="--i:8"><small>09</small>Limits</a></li>
+    <li><a href="#findings" style="--i:9"><small>10</small>Findings</a></li>
+  </ol>
+  <p class="menu-foot">Aarushi Verma · Utkarsh Mandal · Aarohi Sharma · Aakanshya Agarwal</p>
+</div>
+
+<aside class="rail" aria-hidden="true">
+  <a href="#top" tabindex="-1"></a><a href="#premise" tabindex="-1"></a><a href="#numbers" tabindex="-1"></a><a href="#objectives" tabindex="-1"></a>
+  <a href="#method" tabindex="-1"></a><a href="#story" tabindex="-1"></a><a href="#atlas" tabindex="-1"></a><a href="#explorer" tabindex="-1"></a>
+  <a href="#stats" tabindex="-1"></a><a href="#limits" tabindex="-1"></a><a href="#findings" tabindex="-1"></a>
+</aside>
+
+<main id="main">
+
+<!-- ===================== HERO ===================== -->
+<section class="hero night" id="top" aria-labelledby="heroTitle">
+  <div class="skyline" aria-hidden="true">
+    <div class="sky-layer far" style="--d:6"></div>
+    <div class="sky-layer mid" style="--d:14"></div>
+    <div class="sky-layer near" style="--d:26"></div>
+  </div>
+  <canvas class="hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
+  <div class="hero-inner wrap">
+    <div class="hero-top">
+      <p class="eyebrow"><b>AAT mini project</b> Data Exploration &amp; Visualisation</p>
+      <p class="eyebrow">2021–2023 · NCRB + Bengaluru City Police</p>
+    </div>
+    <div class="hero-stage">
+      <div class="stage-number" id="stageNumber"><span class="stage-fallback display" data-k="total.23">68,520</span></div>
+      <p class="vh" aria-live="polite" id="stageLive">68,520 registered IPC and SLL cases in 2023</p>
+      <div class="stage-controls">
+        <div class="year-switch" role="group" aria-label="Show registered cases for a year">
+          <button type="button" data-year="0" aria-pressed="false">2021</button>
+          <button type="button" data-year="1" aria-pressed="false">2022</button>
+          <button type="button" data-year="2" aria-pressed="true">2023</button>
+        </div>
+        <p class="stage-caption"><span><i></i>1 dot = <b id="perDot">20</b> registered cases</span><span><i class="amber"></i>added since 2021</span></p>
+      </div>
+    </div>
+    <div class="hero-bottom">
+      <h1 class="hero-title display" id="heroTitle"><span class="line"><span>Bengaluru,</span></span> <span class="line"><em>on record.</em></span></h1>
+      <div class="hero-row">
+        <p class="lede">Registered IPC and SLL cases in the city rose from <b data-k="total.21">36,310</b> in 2021 to <b data-k="total.23">68,520</b> in 2023. This atlas reads that rise one pattern at a time and marks where the data stops.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary magnetic" href="#atlas" data-cursor="Open">Explore 29 charts <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+          <a class="btn btn-ghost magnetic" href="#objectives" data-cursor="Read">The 10 objectives</a>
+        </div>
+      </div>
+      <p class="hero-credit mono">Aarushi Verma · Utkarsh Mandal · Aarohi Sharma · Aakanshya Agarwal</p>
+    </div>
+  </div>
+</section>
+
+<div class="marquee night" aria-hidden="true">
+  <div class="marquee-row"><div class="marquee-track" data-dir="-1">
+    <span class="marquee-item"><span data-k="total.21">36,310</span>&nbsp;→&nbsp;<span data-k="total.23">68,520</span></span>
+    <span class="marquee-item">Total <span data-k="total.overall">+88.7%</span></span>
+    <span class="marquee-item">Cybercrime <span data-k="cyber.overall">+174.5%</span></span>
+    <span class="marquee-item">Crimes against women <span data-k="women.overall">+55.7%</span></span>
+    <span class="marquee-item">IPC <span data-k="ipc.overall">+93.2%</span></span>
+    <span class="marquee-item">SLL <span data-k="sll.overall">+82.1%</span></span>
+    <span class="marquee-item"><span data-k="total.21">36,310</span>&nbsp;→&nbsp;<span data-k="total.23">68,520</span></span>
+    <span class="marquee-item">Total <span data-k="total.overall">+88.7%</span></span>
+    <span class="marquee-item">Cybercrime <span data-k="cyber.overall">+174.5%</span></span>
+    <span class="marquee-item">Crimes against women <span data-k="women.overall">+55.7%</span></span>
+    <span class="marquee-item">IPC <span data-k="ipc.overall">+93.2%</span></span>
+    <span class="marquee-item">SLL <span data-k="sll.overall">+82.1%</span></span>
+  </div></div>
+  <div class="marquee-row outline"><div class="marquee-track" data-dir="1">
+    <span class="marquee-item"><span data-k="heads.total">3,260</span> FIRs · 7 heads</span>
+    <span class="marquee-item"><span data-k="child.pocso">560</span> POCSO cases</span>
+    <span class="marquee-item"><span data-k="deaths.acc">5,848</span> accidental deaths</span>
+    <span class="marquee-item"><span data-k="deaths.sui">2,358</span> suicides</span>
+    <span class="marquee-item">n = 3 years</span>
+    <span class="marquee-item"><span data-k="heads.total">3,260</span> FIRs · 7 heads</span>
+    <span class="marquee-item"><span data-k="child.pocso">560</span> POCSO cases</span>
+    <span class="marquee-item"><span data-k="deaths.acc">5,848</span> accidental deaths</span>
+    <span class="marquee-item"><span data-k="deaths.sui">2,358</span> suicides</span>
+    <span class="marquee-item">n = 3 years</span>
+  </div></div>
+</div>
+
+<!-- ===================== 01 PREMISE ===================== -->
+<section class="section premise" id="premise">
+  <div class="wrap">
+    <p class="eyebrow"><b>01</b> The premise</p>
+    <h2 class="premise-statement display" data-fill>A rise in police-recorded cases is not automatically a rise in <em>crime.</em></h2>
+    <div class="premise-grid">
+      <p class="prose">Police registrations are administrative counts. They move when crime changes, and they also move when more people report, when stations record differently, when the city grows, or when the law files an offence under a different heading. Every chart on this page counts <b>registrations</b>, and every caption says so.</p>
+      <ol class="questions">
+        <li><a href="#story"><span class="q-n mono">Q1</span><span class="q-t">How did registered crime change?</span><span class="q-a mono">The climb →</span></a></li>
+        <li><a href="#atlas"><span class="q-n mono">Q2</span><span class="q-t">Which categories changed most?</span><span class="q-a mono">Chart atlas →</span></a></li>
+        <li><a href="#limits"><span class="q-n mono">Q3</span><span class="q-t">What can the available data not tell us?</span><span class="q-a mono">Limits →</span></a></li>
+      </ol>
+    </div>
+    <p class="eyebrow factors-label">Four things that move the count besides crime</p>
+    <div class="factors">
+      <article class="factor"><span class="mono">A</span><h3>Reporting</h3><p>More victims coming forward raises the count without any extra offence.</p></article>
+      <article class="factor"><span class="mono">B</span><h3>Recording practice</h3><p>How readily a station registers an FIR changes the total.</p></article>
+      <article class="factor"><span class="mono">C</span><h3>Population</h3><p>A growing city produces more cases even at a constant rate.</p></article>
+      <article class="factor"><span class="mono">D</span><h3>Legal definitions</h3><p>The law an offence falls under shifts it between IPC and SLL.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 02 LEDGER ===================== -->
+<section class="section ledger" id="numbers">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow"><b>02</b> The ledger</p>
+      <h2 class="h2 display">Five series, <em>three years.</em></h2>
+      <p class="prose">2023 counts from the NCRB metropolitan-city tables, with the change since 2021 and each series’ shape drawn from zero.</p>
+    </div>
+    <div class="ledger-grid" id="ledgerGrid"></div>
+  </div>
+</section>
+
+<!-- ===================== 03 OBJECTIVES ===================== -->
+<section class="objectives" id="objectives">
+  <div class="obj-pin">
+    <div class="wrap obj-head">
+      <div>
+        <p class="eyebrow"><b>03</b> Objectives of the study</p>
+        <h2 class="h2 display">Ten objectives, <em>ten answers.</em></h2>
+      </div>
+      <div class="obj-meter" aria-hidden="true"><b id="objCount">01</b><span>/ 10</span><span class="bar"><i id="objBar"></i></span><span>scroll</span></div>
+    </div>
+    <div class="obj-track" id="objTrack">
+      <article class="obj-card">
+        <div class="obj-top"><span class="obj-num">01</span><span class="status"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3"/></svg>Met</span></div>
+        <h3 class="obj-title">Compare Bengaluru’s total IPC + SLL cases, 2021 to 2023.</h3>
+        <p class="obj-answer">Registrations went from <strong data-k="total.21">36,310</strong> to <strong data-k="total.22">46,187</strong> to <strong data-k="total.23">68,520</strong>.</p>
+        <div class="obj-foot"><div class="tags"><span class="tag">Univariate</span><span class="tag">Time series</span></div><a class="obj-link" href="#atlas">Fig. 01, 02 →</a></div>
+      </article>
+      <article class="obj-card">
+        <div class="obj-top"><span class="obj-num">02</span><span class="status"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3"/></svg>Met</span></div>
+        <h3 class="obj-title">Calculate annual and overall percentage changes.</h3>
+        <p class="obj-answer"><strong data-k="total.yoy22">+27.2%</strong> in 2022, <strong data-k="total.yoy23">+48.4%</strong> in 2023, <strong data-k="total.overall">+88.7%</strong> overall; a compound rate of <span data-k="total.cagr">37.4%</span> a year.</p>
+        <div class="obj-foot"><div class="tags"><span class="tag">Derived metrics</span><span class="tag">CAGR</span></div><a class="obj-link" href="#explorer">Fig. 24 · Explorer →</a></div>
+      </article>
+      <article class="obj-card">
+        <div class="obj-top"><span class="obj-num">03</span><span class="status"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3"/></svg>Met</span></div>
+        <h3 class="obj-title">Separate the IPC and SLL components of the total.</h3>
+        <p class="obj-answer">IPC was <strong data-k="ipc.share23">60.8%</strong> of 2023’s total. Of the <span data-k="total.inc">32,210</span> extra cases, IPC added <strong data-k="ipc.inc">20,089</strong> and SLL <strong data-k="sll.inc">12,121</strong>.</p>
+        <div class="obj-foot"><div class="tags"><span class="tag">Composition</span><span class="tag">Bivariate</span></div><a class="obj-link" href="#atlas">Fig. 06–08, 12 →</a></div>
+      </article>
+      <article class="obj-card">
+        <div class="obj-top"><span class="obj-num">04</span><span class="status"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3"/></svg>Met</span></div>
+        <h3 class="obj-title">Track crimes against women in the NCRB metro series.</h3>
+        <p class="obj-answer"><strong data-k="women.21">3,127</strong> → <strong data-k="women.23">4,870</strong> (<span data-k="women.overall">+55.7%</span>). Slower than the total, so its ratio to all registrations fell from <span data-k="women.ratio21">8.6%</span> to <span data-k="women.ratio23">7.1%</span>.</p>
+        <div class="obj-foot"><div class="tags"><span class="tag">Trend</span><span class="tag">Ratio</span></div><a class="obj-link" href="#atlas">Fig. 04, 26 →</a></div>
+      </article>
+      <article class="obj-card">
+        <div class="obj-top"><span class="obj-num">05</span><span class="status"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3"/></svg>Met</span></div>
+        <h3 class="obj-title">Track cybercrime registrations in the NCRB metro series.</h3>
+        <p class="obj-answer"><strong data-k="cyber.21">6,423</strong> → <strong data-k="cyber.23">17,631</strong> (<span data-k="cyber.overall">+174.5%</span>), the fastest-growing series. Index <strong data-k="cyber.idx23">274</strong> by 2023.</p>
+        <div class="obj-foot"><div class="tags"><span class="tag">Trend</span><span class="tag">Indexing</span></div><a class="obj-link" href="#atlas">Fig. 03, 05, 14 →</a></div>
+      </article>
+      <article class="obj-card">
+        <div class="obj-top"><span class="obj-num">06</span><span class="status"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3"/></svg>Met</span></div>
+        <h3 class="obj-title">Compare selected 2023 offence heads reported by Bengaluru City Police.</h3>
+        <p class="obj-answer">Three heads (molestation, Dowry Prohibition Act, cruelty) make up <strong data-k="heads.top3">87.1%</strong> of the <span data-k="heads.total">3,260</span> listed FIRs.</p>
+        <div class="obj-foot"><div class="tags"><span class="tag">Ranking</span><span class="tag">Pareto</span><span class="tag">Hierarchy</span></div><a class="obj-link" href="#atlas">Fig. 15–17, 27–29 →</a></div>
+      </article>
+      <article class="obj-card">
+        <div class="obj-top"><span class="obj-num">07</span><span class="status"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3"/></svg>Met</span></div>
+        <h3 class="obj-title">Review 2023 child-crime and POCSO indicators.</h3>
+        <p class="obj-answer"><strong data-k="child.pocso">560</strong> of <span data-k="child.total">631</span> child-crime cases were registered under POCSO (<strong data-k="child.share">88.7%</strong>). The other <span data-k="child.other">71</span> are derived.</p>
+        <div class="obj-foot"><div class="tags"><span class="tag">Part-to-whole</span><span class="tag">Unit chart</span></div><a class="obj-link" href="#atlas">Fig. 13 →</a></div>
+      </article>
+      <article class="obj-card">
+        <div class="obj-top"><span class="obj-num">08</span><span class="status"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3"/></svg>Met</span></div>
+        <h3 class="obj-title">Describe accidental-death and suicide figures separately.</h3>
+        <p class="obj-answer"><strong data-k="deaths.acc">5,848</strong> accidental deaths and <strong data-k="deaths.sui">2,358</strong> suicides, about <span data-k="deaths.ratio">2.5</span> to 1. Shown apart from crime counts.</p>
+        <div class="obj-foot"><div class="tags"><span class="tag">Comparison</span><span class="tag">Isotype</span></div><a class="obj-link" href="#atlas">Fig. 18 →</a></div>
+      </article>
+      <article class="obj-card">
+        <div class="obj-top"><span class="obj-num">09</span><span class="status status--partial"><svg viewBox="0 0 12 12"><path d="M3 6h6"/></svg>Partly met</span></div>
+        <h3 class="obj-title">Audit missingness, duplicates, data types and invalid values.</h3>
+        <p class="obj-answer">The curated extract passes every check (<strong>0 missing, 0 duplicates, 0 negatives, totals reconcile</strong>). Raw OpenCity rows were not retrieved, so a row-level audit is still pending.</p>
+        <div class="obj-foot"><div class="tags"><span class="tag">Data quality</span><span class="tag">Validation</span></div><a class="obj-link" href="#method">Live audit →</a></div>
+      </article>
+      <article class="obj-card">
+        <div class="obj-top"><span class="obj-num">10</span><span class="status"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3"/></svg>Met</span></div>
+        <h3 class="obj-title">Identify limitations and the richer data needed next.</h3>
+        <p class="obj-answer">Three annual points cannot support maps, seasonality, correlation, rates or forecasts. Each needs <strong>monthly, station-level and population data</strong>.</p>
+        <div class="obj-foot"><div class="tags"><span class="tag">Critique</span><span class="tag">Future scope</span></div><a class="obj-link" href="#limits">Limits →</a></div>
+      </article>
+      <article class="obj-card obj-card--sum">
+        <span class="mono">Scorecard</span>
+        <span class="big">9 + 1</span>
+        <p>Nine objectives met in full. One partly met until the raw OpenCity files are audited row by row.</p>
+        <span class="mono">29 charts · 2 sources · 0 invented values</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 04 METHOD ===================== -->
+<section class="section method" id="method">
+  <div class="wrap">
+    <div class="method-grid">
+      <div class="method-sticky">
+        <p class="eyebrow"><b>04</b> Method</p>
+        <h2 class="h2 display">From table <em>to finding.</em></h2>
+        <p class="prose">Two official pathways, six steps, and data checks that run in your browser on the same numbers the charts use.</p>
+      </div>
+      <div class="steps-wrap">
+        <span class="steps-fill" id="stepsFill" aria-hidden="true"></span>
+        <ol class="steps">
+          <li class="step"><span class="step-dot">01</span><div><h3>Source</h3><p>Identify the NCRB metropolitan tables (1B.3, 3B.1, 9B.1) and the Bengaluru City Police 2023 release.</p></div></li>
+          <li class="step"><span class="step-dot">02</span><div><h3>Extract</h3><p>Transcribe Bengaluru’s rows and values into tidy annual tables.</p></div></li>
+          <li class="step"><span class="step-dot">03</span><div><h3>Standardise</h3><p>Align years, labels and numeric types: one row per year, one column per measure.</p></div></li>
+          <li class="step"><span class="step-dot">04</span><div><h3>Validate</h3><p>Check totals, ranges and category keys. The same checks run live further down.</p></div></li>
+          <li class="step"><span class="step-dot">05</span><div><h3>Analyse</h3><p>Compute changes, shares, indices and descriptive statistics, then chart each question.</p></div></li>
+          <li class="step"><span class="step-dot">06</span><div><h3>Interpret</h3><p>Explain the patterns and state plainly what the data cannot show.</p></div></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="sub-head"><h3>Two sources, kept apart</h3><p class="eyebrow">Definitions and coverage may differ</p></div>
+    <div class="files">
+      <article class="file" data-tab="Source A · NCRB">
+        <h4>Crime in India 2023</h4>
+        <p>Metropolitan-city tables give the 2021–2023 series for total IPC + SLL cases, crimes against women and cybercrime.</p>
+        <dl><dt>Tables</dt><dd>1B.3 · 3B.1 · 9B.1</dd><dt>Years</dt><dd>2021, 2022, 2023</dd><dt>Used in</dt><dd>Trend, composition, indices, statistics</dd></dl>
+      </article>
+      <article class="file" data-tab="Source B · Bengaluru City Police">
+        <h4>2023 press-release figures</h4>
+        <p>Selected Bengaluru City Police figures as reported by Business Standard on 4 January 2024. This is secondary reporting of police-released numbers.</p>
+        <dl><dt>Covers</dt><dd>7 women-crime offence heads, child crime and POCSO, accidental deaths, suicides</dd><dt>Year</dt><dd>2023 only</dd><dt>Used in</dt><dd>Ranking, part-to-whole, hierarchy</dd></dl>
+        <p class="note">Never merged with the NCRB series.</p>
+      </article>
+    </div>
+
+    <div class="sub-head"><h3>The dataset</h3><p class="eyebrow">Curated annual aggregates · no incident-level FIRs</p></div>
+    <div class="table-wrap" data-lenis-prevent>
+      <table class="data">
+        <thead><tr><th>Variable</th><th>Meaning</th><th>Type</th><th>Source</th><th class="n">Rows</th></tr></thead>
+        <tbody>
+          <tr><td><code>Year</code></td><td>Calendar year</td><td>Integer</td><td>NCRB</td><td class="n">3</td></tr>
+          <tr><td><code>IPC_Cases</code></td><td>Cases under the Indian Penal Code</td><td>Count</td><td>NCRB 1B.3</td><td class="n">3</td></tr>
+          <tr><td><code>SLL_Cases</code></td><td>Cases under Special &amp; Local Laws</td><td>Count</td><td>NCRB 1B.3</td><td class="n">3</td></tr>
+          <tr><td><code>Total_IPC_SLL</code></td><td>Combined registered cases</td><td>Count</td><td>NCRB 1B.3</td><td class="n">3</td></tr>
+          <tr><td><code>Women_Cases</code></td><td>Crimes against women, metro series</td><td>Count</td><td>NCRB 3B.1</td><td class="n">3</td></tr>
+          <tr><td><code>Cyber_Cases</code></td><td>Cybercrime, metro series</td><td>Count</td><td>NCRB 9B.1</td><td class="n">3</td></tr>
+          <tr><td><code>Offence_Head</code></td><td>Selected women-crime head</td><td>Category</td><td>BCP 2023</td><td class="n">7</td></tr>
+          <tr><td><code>Reported_Cases</code></td><td>FIRs under each head</td><td>Count</td><td>BCP 2023</td><td class="n">7</td></tr>
+          <tr><td><code>Child_Crime</code>, <code>POCSO</code></td><td>Child-crime total and its POCSO subset</td><td>Count</td><td>BCP 2023</td><td class="n">2</td></tr>
+          <tr><td><code>Accidental_Deaths</code>, <code>Suicides</code></td><td>Unnatural-death indicators</td><td>Count</td><td>BCP 2023</td><td class="n">2</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sub-head"><h3>Data-quality audit</h3><p class="eyebrow">Runs on page load</p></div>
+    <div class="audit">
+      <div class="term">
+        <div class="term-bar"><i></i><i></i><i></i><span>audit.js · bengaluru_on_record</span></div>
+        <div class="term-body" id="termBody" aria-live="off"></div>
+        <div class="stamp" id="stamp" aria-hidden="true">Checked<small>curated extract</small></div>
+      </div>
+      <div class="audit-side">
+        <div class="code-card">
+          <p class="eyebrow">The team’s pandas twin</p>
+<pre><code><span class="k">for</span> col <span class="k">in</span> numeric_columns:
+    annual_data[col] = pd.to_numeric(
+        annual_data[col], errors=<span class="s">"coerce"</span>)
+annual_data.dropna(subset=numeric_columns,
+                   inplace=<span class="k">True</span>)
+<span class="k">assert</span> annual_data[<span class="s">"Year"</span>].is_unique
+<span class="k">assert</span> (annual_data[<span class="s">"IPC_Cases"</span>]
+        + annual_data[<span class="s">"SLL_Cases"</span>]
+        == annual_data[<span class="s">"Total_IPC_SLL"</span>]).all()
+<span class="c"># bengaluru_crime_analysis.py</span></code></pre>
+        </div>
+        <div class="pending-card">
+          <p class="eyebrow">Not yet audited</p>
+          <ul>
+            <li>Full OpenCity CSV row bodies were not retrieved</li>
+            <li>No row-level missing-value count can be claimed</li>
+            <li>No raw duplicate count can be claimed</li>
+            <li>No source-level outlier detection was run</li>
+          </ul>
+          <p class="note">This gap is disclosed here rather than filled with invented results.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 05 STORY ===================== -->
+<section class="section story" id="story">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow"><b>05</b> The climb</p>
+      <h2 class="h2 display">One dataset, <em>five views.</em></h2>
+      <p class="prose">Keep scrolling. The chart changes shape with each step, so the same numbers answer a new question each time.</p>
+    </div>
+    <div class="story-grid">
+      <div class="story-steps">
+        <article class="story-step is-active"><div><p class="mono">Step 1 · Trend</p><h3>Three years, one direction.</h3>
+          <p>Registrations climbed from <b data-k="total.21">36,310</b> to <b data-k="total.23">68,520</b>: <span data-k="total.yoy22">+27.2%</span> in 2022, then <b data-k="total.yoy23">+48.4%</b> in 2023. The second jump was the bigger one.</p></div></article>
+        <article class="story-step"><div><p class="mono">Step 2 · Composition</p><h3>Both legal groupings grew.</h3>
+          <p>IPC cases rose from <b data-k="ipc.21">21,548</b> to <b data-k="ipc.23">41,637</b>; SLL cases from <b data-k="sll.21">14,762</b> to <b data-k="sll.23">26,883</b>. Neither part explains the rise alone.</p></div></article>
+        <article class="story-step"><div><p class="mono">Step 3 · Share</p><h3>The mix barely moved.</h3>
+          <p>IPC was <b data-k="ipc.share21">59.3%</b> of registrations in 2021 and <b data-k="ipc.share23">60.8%</b> in 2023. The total nearly doubled without changing shape.</p></div></article>
+        <article class="story-step"><div><p class="mono">Step 4 · Bridge</p><h3>Where <span data-k="total.inc">32,210</span> extra cases came from.</h3>
+          <p>IPC added <b data-k="ipc.inc">20,089</b> (<span data-k="ipc.incShare">62.4%</span>) and SLL <b data-k="sll.inc">12,121</b>. The 2023 step alone contributed <b data-k="total.step23">22,333</b>.</p></div></article>
+        <article class="story-step"><div><p class="mono">Step 5 · Index</p><h3>Cybercrime outpaced everything.</h3>
+          <p>With 2021 set to 100, cybercrime reached <b data-k="cyber.idx23">274</b> by 2023, the total <b data-k="total.idx23">189</b> and crimes against women <b data-k="women.idx23">156</b>.</p></div></article>
+      </div>
+      <div class="story-chart">
+        <div class="story-chart-top"><span class="mono" id="storyLabel">Fig. A · Total IPC + SLL registrations</span><div id="storyLegend"></div></div>
+        <div class="chart" id="storyChart" role="img" aria-label="Chart that changes with each story step: total registrations, IPC and SLL stacked, shares, a bridge from 2021 to 2023, and indexed growth."></div>
+        <div class="story-dots" id="storyDots"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 06 ATLAS ===================== -->
+<section class="section atlas" id="atlas">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow"><b>06</b> The chart atlas</p>
+      <h2 class="h2 display">Twenty-nine ways <em>to read it.</em></h2>
+      <p class="prose">Every chart below uses only the published figures. Filter by what a chart is for, open any chart full size, or switch it to its data table.</p>
+    </div>
+    <div class="filters" id="filters" role="group" aria-label="Filter charts by purpose"></div>
+    <div class="atlas-grid" id="atlasGrid"></div>
+  </div>
+</section>
+
+<!-- ===================== 07 EXPLORER ===================== -->
+<section class="section explorer" id="explorer">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow"><b>07</b> Explorer</p>
+      <h2 class="h2 display">Switch <em>the lens.</em></h2>
+      <p class="prose">Pick a measure and the series to compare. Colours stay with their series whatever you turn off.</p>
+    </div>
+    <div class="explorer-card">
+      <div class="controls">
+        <div class="seg" id="modeSeg" role="group" aria-label="Measure">
+          <button type="button" data-mode="count" aria-pressed="false">Counts</button>
+          <button type="button" data-mode="index" aria-pressed="true">Index (2021 = 100)</button>
+          <button type="button" data-mode="yoy" aria-pressed="false">Year-on-year %</button>
+        </div>
+        <div class="series-chips" id="seriesChips" role="group" aria-label="Series to show"></div>
+      </div>
+      <div class="chart" id="explorerChart" role="img" aria-label="Interactive comparison of five NCRB series"></div>
+      <p class="explorer-note" id="explorerNote"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 08 STATS ===================== -->
+<section class="section stats" id="stats">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow"><b>08</b> Descriptive statistics</p>
+      <h2 class="h2 display">Small n, <em>said plainly.</em></h2>
+      <p class="prose">Each NCRB series has three annual values. These figures describe those three years. They cannot support inference or a forecast.</p>
+    </div>
+    <div class="table-wrap" data-lenis-prevent><table class="data" id="statsTable"></table></div>
+  </div>
+</section>
+
+<!-- ===================== 09 LIMITS ===================== -->
+<section class="section limits" id="limits">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow"><b>09</b> Limits</p>
+      <h2 class="h2 display">Charts this data <em>can’t support.</em></h2>
+      <p class="prose">Each of these is a standard chart with richer data. Drawing them from three annual totals would mean inventing numbers, so they stay as outlines.</p>
+    </div>
+    <div class="ghosts">
+      <article class="ghost">
+        <svg viewBox="0 0 200 110" aria-hidden="true"><polygon points="40,20 60,9 80,20 80,42 60,53 40,42"/><polygon points="80,20 100,9 120,20 120,42 100,53 80,42"/><polygon points="120,20 140,9 160,20 160,42 140,53 120,42"/><polygon points="60,53 80,42 100,53 100,75 80,86 60,75"/><polygon points="100,53 120,42 140,53 140,75 120,86 100,75"/></svg>
+        <h3>Police-station map</h3><p>A choropleth of registrations by station or ward.</p>
+        <p class="needs"><b>Needs</b> station-level counts and boundaries</p>
+      </article>
+      <article class="ghost">
+        <svg viewBox="0 0 200 110" aria-hidden="true"><rect x="10" y="14" width="180" height="82" rx="4"/><path d="M10 34h180M10 55h180M10 75h180M25 14v82M40 14v82M55 14v82M70 14v82M85 14v82M100 14v82M115 14v82M130 14v82M145 14v82M160 14v82M175 14v82"/></svg>
+        <h3>Monthly seasonality</h3><p>A calendar heatmap of registrations by month.</p>
+        <p class="needs"><b>Needs</b> monthly registrations</p>
+      </article>
+      <article class="ghost">
+        <svg viewBox="0 0 200 110" aria-hidden="true"><rect x="55" y="8" width="94" height="94"/><path d="M78.5 8v94M102 8v94M125.5 8v94M55 31.5h94M55 55h94M55 78.5h94M55 8l94 94"/></svg>
+        <h3>Correlation matrix</h3><p>Pairwise correlations between categories.</p>
+        <p class="needs"><b>Needs</b> many observations · with n = 3, total vs cybercrime gives r = <span data-k="r.totalCyber">1.00</span></p>
+      </article>
+      <article class="ghost">
+        <svg viewBox="0 0 200 110" aria-hidden="true"><path d="M20 100h160"/><rect x="34" y="60" width="22" height="40"/><rect x="74" y="44" width="22" height="56"/><rect x="114" y="30" width="22" height="70"/><path d="M150 26l26 26M176 26l-26 26"/></svg>
+        <h3>Rate per lakh people</h3><p>Registrations scaled by population.</p>
+        <p class="needs"><b>Needs</b> a population denominator for each year</p>
+      </article>
+      <article class="ghost">
+        <svg viewBox="0 0 200 110" aria-hidden="true"><path d="M12 90L60 74L100 50"/><path d="M100 50L190 10M100 50L190 60M100 50L190 30"/></svg>
+        <h3>Forecast to 2025</h3><p>A trend model projecting future registrations.</p>
+        <p class="needs"><b>Needs</b> a long, consistent series</p>
+      </article>
+      <article class="ghost">
+        <svg viewBox="0 0 200 110" aria-hidden="true"><path d="M20 12h160l-22 22H42zM42 38h116l-20 22H62zM62 64h76l-18 22H80zM80 90h40"/></svg>
+        <h3>Case-outcome funnel</h3><p>From registration to charge-sheet to conviction.</p>
+        <p class="needs"><b>Needs</b> detection, charge-sheet and court data</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 10 FINDINGS ===================== -->
+<section class="section findings" id="findings">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow"><b>10</b> Findings</p>
+      <h2 class="h2 display">What the record <em>shows.</em></h2>
+      <p class="prose">Four findings, each about registrations. None of them measures unreported crime.</p>
+    </div>
+    <div class="finding"><p class="finding-num" data-k="total.overall">+88.7%</p><div><h3>Total registrations</h3><p>IPC + SLL cases rose from <span data-k="total.21">36,310</span> in 2021 to <span data-k="total.23">68,520</span> in 2023, with both legal groupings growing.</p></div></div>
+    <div class="finding"><p class="finding-num accent" data-k="cyber.overall">+174.5%</p><div><h3>Cybercrime</h3><p>The fastest-growing NCRB series, and about one in four registrations by 2023.</p></div></div>
+    <div class="finding"><p class="finding-num outline" data-k="women.overall">+55.7%</p><div><h3>Crimes against women</h3><p>A steady rise of about a quarter each year, slower than the total.</p></div></div>
+    <div class="finding"><p class="finding-num" data-k="heads.top3">87.1%</p><div><h3>Three offence heads</h3><p>Molestation, the Dowry Prohibition Act and cruelty account for most of the listed 2023 FIRs.</p></div></div>
+    <div class="future">
+      <h3>Next, with <em class="serif">richer data</em></h3>
+      <ol>
+        <li><span><b>Obtain the full raw CSVs</b> and run row-level checks for missing values, duplicates and outliers.</span></li>
+        <li><span><b>Add monthly, police-station and neighbourhood fields</b> to study seasonality and geography.</span></li>
+        <li><span><b>Use population-adjusted rates</b> and definitions that stay comparable across years.</span></li>
+        <li><span><b>Study detection, charge-sheeting and case outcomes</b> separately from registration.</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer night" id="credits">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="f-col">
+        <p class="eyebrow">Bengaluru on Record</p>
+        <p>An AAT mini project for Data Exploration &amp; Visualisation. Built from published aggregates; no incident-level records were used.</p>
+        <a class="btn btn-ghost magnetic" href="#top" data-cursor="Up">Back to top ↑</a>
+      </div>
+      <div class="f-col">
+        <p class="eyebrow">Project team</p>
+        <ul class="team">
+          <li><span>Aarushi Verma</span><span class="mono">1WN24CS009</span></li>
+          <li><span>Utkarsh Mandal</span><span class="mono">1WA24CS319</span></li>
+          <li><span>Aarohi Sharma</span><span class="mono">1WN24CS008</span></li>
+          <li><span>Aakanshya Agarwal</span><span class="mono">1WN24CS013</span></li>
+        </ul>
+      </div>
+      <div class="f-col">
+        <p class="eyebrow">Sources</p>
+        <ul class="sources">
+          <li>NCRB, <i>Crime in India 2023</i>, Tables 1B.1–1B.3, 3B.1, 9B.1</li>
+          <li>Bengaluru City Police figures reported by Business Standard, 4 Jan 2024</li>
+          <li><a href="https://data.opencity.in/dataset/bengaluru-crime-data-2023" target="_blank" rel="noopener">data.opencity.in · bengaluru-crime-data-2023</a></li>
+          <li><a href="https://data.opencity.in/dataset/crime-in-india-2023" target="_blank" rel="noopener">data.opencity.in · crime-in-india-2023</a></li>
+          <li><a href="https://github.com/pallavserene/ncrb" target="_blank" rel="noopener">github.com/pallavserene/ncrb</a> (external reference code)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-word" id="footerWord" aria-hidden="true"><span>BENGALURU</span><span class="lit">BENGALURU</span></div>
+    <div class="footer-base mono"><span>Figures are police registrations, not a complete measure of crime.</span><span>2021 · 2022 · 2023</span></div>
+  </div>
+</footer>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle" data-lenis-prevent>
+    <div class="modal-top"><p class="eyebrow" id="modalFig"></p><button class="icon-btn" id="modalClose" type="button" aria-label="Close chart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <h3 id="modalTitle"></h3>
+    <div id="modalLegend"></div>
+    <div class="chart" id="modalChart"></div>
+    <div class="modal-foot"><p id="modalWhy"></p><p id="modalRead"></p><p class="card-src" id="modalSrc"></p></div>
+    <div class="table-wrap" id="modalTable"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/charts-core.js"></script>
+<script src="js/specs-trend-composition.js"></script>
+<script src="js/specs-relations.js"></script>
+<script src="js/charts-views.js"></script>
+<script src="js/hero.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
