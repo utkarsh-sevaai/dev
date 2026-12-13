@@ -23,6 +23,7 @@ pip install pandas numpy matplotlib jupyter && jupyter notebook report/Bengaluru
 | Path | What it is |
 |---|---|
 | `website/` | Interactive dashboard built with ECharts, GSAP ScrollTrigger and Lenis |
+| `report/AAT_Report_Crime_Pattern_Recognition.pdf` | Final AAT report (`.docx` alongside) |
 | `report/Bengaluru_Crime_EDA.ipynb` | Data cleaning, EDA and statistical summary |
 | `report/data/` | Raw NCRB and Bengaluru City Police tables (CSV) |
 | `report/figures/` | Charts and screenshots used in the report |

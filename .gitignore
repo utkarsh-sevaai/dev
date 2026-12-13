@@ -1,7 +1,9 @@
 .venv/
 __pycache__/
 .ipynb_checkpoints/
-# report documents and source PDFs are kept local
+# source PDFs (slides, report format) stay local; the final report is tracked
 *.docx
 *.pdf
+!report/AAT_Report_Crime_Pattern_Recognition.docx
+!report/AAT_Report_Crime_Pattern_Recognition.pdf
 ~$*
